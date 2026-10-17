@@ -1,0 +1,16 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.predictasiax/mcp",
+  "title": "PredictAsiaX MCP Server",
+  "description": "Official PredictAsiaX MCP server: 44 tools for prediction markets, trading, liquidity & portfolio",
+  "version": "2.0.2",
+  "websiteUrl": "https://docs.predictasiax.com/mcp",
+  "repository": {
+    "url": "https://github.com/predictasiax/predictasiax-mcp-client-starter",
+    "source": "github"
+  },
+  "remotes": [
+    { "type": "streamable-http", "url": "https://mcp.predictasiax.com/mcp" },
+    { "type": "sse", "url": "https://mcp.predictasiax.com/sse" }
+  ]
+}

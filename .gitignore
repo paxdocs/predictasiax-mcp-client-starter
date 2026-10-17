@@ -1,0 +1,6 @@
+*.pem
+*.key
+key.pem
+mcp-dns-key.pem
+.env
+.DS_Store
