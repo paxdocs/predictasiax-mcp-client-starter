@@ -14,7 +14,7 @@ This is a **hosted (remote) MCP server**. There is nothing to install or run —
 
 ## Tools
 
-**44 tools across 11 groups.** Discovery and read tools are open; account, trading, builder and market‑making tools require a scoped API key (see [Authentication](#authentication)). The authoritative, always‑current list is served by the server itself:
+**44 tools across 11 groups.** Every `tools/call` requires a Bearer token. Tools marked **open** below accept any valid key — including a free sandbox key; the rest require the scope listed (see [Authentication](#authentication)). The authoritative, always‑current list (with each tool's `requires_scopes`) is served by the server itself:
 
 ```bash
 curl https://mcp.predictasiax.com/mcp/manifest.json
@@ -35,6 +35,8 @@ curl https://mcp.predictasiax.com/mcp/manifest.json
 | **Meta** | `sandbox_agent_examples` · `health` | open |
 
 > ⚠ **Spends real funds or mutates account state.** `place_order` requires the `orders:create` scope and an idempotency key. Treat `cancel_all_orders`, `rfq_accept` and `webhook_create` with the same care.
+
+`open` in the table means "no special scope" — any valid key works, and a free sandbox key is enough. It does **not** mean anonymous: the server returns `AUTH_REQUIRED` for every tool call without a Bearer token.
 
 All tool names are prefixed `pax.` on the wire (e.g. `pax.market_search`).
 
@@ -66,14 +68,16 @@ Speak JSON‑RPC 2.0: `initialize` → `tools/list` → `tools/call`. See [`exam
 
 ## Authentication
 
-- **Discovery / read tools** — no key required.
-- **Account, trading, builder, market‑making tools** — pass a scoped PredictAsiaX API key:
+`initialize` and `tools/list` are open (no auth) so you can discover the catalog. **Every `tools/call` requires a Bearer token** — the server returns `AUTH_REQUIRED` otherwise. Pass it on the transport:
 
-  ```
-  Authorization: Bearer sk_live_...
-  ```
+```
+Authorization: Bearer sk_live_...
+```
 
-  Each tool declares the scope it needs (see the table above and `manifest.json`). Request access via the `access_request_create` tool or at https://docs.predictasiax.com.
+- **`open` tools** (see the table) — any valid key works, no special scope. A free sandbox key is enough.
+- **Scoped tools** (trading, portfolio, builder, market‑making, …) — need a key granted the scope each tool declares. Check `requires_scopes` in `manifest.json`.
+
+Request access via the `access_request_create` tool or at https://docs.predictasiax.com. The included [`client.mjs`](client.mjs) shows the sandbox onboarding flow end‑to‑end.
 
 ## Links
 

@@ -1,0 +1,28 @@
+{
+  "name": "predictasiax-mcp-client-starter",
+  "version": "1.0.0",
+  "description": "Minimal zero-dependency client for the PredictAsiaX MCP server (https://mcp.predictasiax.com).",
+  "type": "module",
+  "main": "client.mjs",
+  "scripts": {
+    "start": "node client.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "predictasiax",
+    "prediction-markets",
+    "trading",
+    "ai-agents"
+  ],
+  "homepage": "https://docs.predictasiax.com/mcp",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/predictasiax/predictasiax-mcp-client-starter.git"
+  },
+  "author": "PredictAsiaX",
+  "license": "MIT"
+}
