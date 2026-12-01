@@ -146,7 +146,7 @@ The config file is at `~/Library/Application Support/Claude/claude_desktop_confi
 
 Writes that can be retried take an `idempotency_key` argument (or the `Idempotency-Key` header): a retry with the same value never repeats the write. `pax.place_order` also accepts `client_order_id` for the same purpose. Tier caps are enforced by the server.
 
-Each tool call is a REST request made with your key, so it counts against the same per-key rate limits as the REST API; a `429` carries `Retry-After`. See https://docs.predictasiax.com/rate-limits.
+Each tool call is a REST request made with your key, so it counts against the same per-key rate limits as the REST API; a `429` carries `Retry-After`. `GET https://api.predictasiax.com/v1/rate-limits` (any key) shows each budget's use in the current minute and your trading caps for today. See https://docs.predictasiax.com/rate-limits#check.
 
 ## Docs search without a key
 
