@@ -5,6 +5,15 @@
   "description": "Official PredictAsiaX MCP server: 46 tools for prediction markets, trading and docs search",
   "version": "2.2.1",
   "websiteUrl": "https://docs.predictasiax.com/mcp",
+  "icons": [
+    {
+      "src": "https://predictasiax.com/favicon-512.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
   "repository": {
     "url": "https://github.com/predictasiax/predictasiax-mcp-client-starter",
     "source": "github"
