@@ -2,8 +2,8 @@
 /**
  * Minimal MCP client for PredictAsiaX: https://mcp.predictasiax.com
  *
- *   node client.mjs             initialize, tools/list, pax.docs_search (no key needed)
- *                               + live market reads when PAX_API_KEY is set or ./sandbox.key exists
+ *   node client.mjs             initialize, tools/list, docs search and live market data (no key
+ *                               needed); with PAX_API_KEY or ./sandbox.key also the key's caps
  *   node client.mjs --tools     print the live catalog with each tool's credential requirement
  *   node client.mjs --sandbox   mint a free sandbox key first (saved to ./sandbox.key, mode 600)
  *
@@ -83,7 +83,7 @@ function existingKey() {
 const info = await rpc('initialize', {
   protocolVersion: PROTOCOL,
   capabilities: {},
-  clientInfo: { name: 'pax-mcp-client-starter', version: '1.1.0' },
+  clientInfo: { name: 'pax-mcp-client-starter', version: '1.2.0' },
 });
 console.log(`connected: ${info.serverInfo.title ?? info.serverInfo.name} ${info.serverInfo.version}, protocol ${info.protocolVersion}`);
 
@@ -113,27 +113,34 @@ for (const r of docs.results) console.log(`  ${r.score.toFixed(2)}  ${r.section 
 const section = await callTool('pax.docs_read', { url: docs.results[0].url, max_chars: 1200 });
 console.log(`\npax.docs_read ${docs.results[0].url}\n${section.markdown.slice(0, 600)}${section.markdown.length > 600 ? '\n  ...' : ''}`);
 
-// 3) Live data: needs a key
+// 3) Live market data: no key needed (sent without one, it counts against your IP address's budget)
+const top = await callTool('pax.markets_top_volume', { top_n: 3 });
+const markets = top?.data?.markets ?? top?.markets ?? [];
+console.log('\npax.markets_top_volume:');
+for (const m of markets) console.log(`  ${String(m.volume_usdt).padStart(10)} USDT  ${m.id}  ${m.title}`);
+if (markets[0]) {
+  const book = await callTool('pax.market_orderbook', { market_id: markets[0].id, depth: 3 });
+  console.log(`\npax.market_orderbook ${markets[0].id} (top 3 levels):`);
+  console.log(JSON.stringify(book?.data ?? book).slice(0, 600));
+}
+
+// 4) Account tools need a key
 let key = existingKey();
 if (!key && args.has('--sandbox')) key = await mintSandboxKey();
 if (!key) {
-  console.log('\nNo key: stopping after the docs tools. Set PAX_API_KEY, or run `node client.mjs --sandbox` for a free sandbox key.');
+  console.log('\nNo key: market data and the docs work without one. For account tools set PAX_API_KEY, or run `node client.mjs --sandbox` for a free sandbox key.');
   process.exit(0);
 }
-
-try {
-  const top = await callTool('pax.markets_top_volume', { top_n: 3 }, key);
-  console.log('\npax.markets_top_volume:');
-  console.log(JSON.stringify(top, null, 2).slice(0, 800));
-  const health = await callTool('pax.health', {}, key);
-  console.log(`\npax.health: ${JSON.stringify(health).slice(0, 300)}`);
-} catch (e) {
-  if (e.status === 401) {
-    console.error(`\nThe key was rejected (${e.message}). Sandbox keys expire after 30 days: delete ./sandbox.key and run with --sandbox.`);
-    process.exit(1);
-  }
-  throw e;
+const rl = await fetch(`${API}/rate-limits`, { headers: { Authorization: `Bearer ${key}` } });
+if (rl.status === 401) {
+  console.error('\nThe key was rejected. Sandbox keys expire after 30 days: delete ./sandbox.key and run with --sandbox.');
+  process.exit(1);
 }
+const { data: lim } = await rl.json();
+const mr = lim.rate_limits.find((r) => r.scope === 'markets:read');
+console.log(`\nGET /v1/rate-limits: tier ${lim.trading.tier}${lim.trading.simulated ? ' (orders simulated)' : ''}, ` +
+  `max order ${lim.trading.max_order_usdt ?? 'no cap'} USDT, ${lim.trading.remaining_today_usdt ?? 'no cap'} USDT left today, ` +
+  `markets:read ${mr.used}/${mr.limit} this minute`);
 
 // Tools that spend funds or change account state are deliberately not called here. To place an
 // order, the key needs the orders:create scope, and the agent should confirm with the user first:

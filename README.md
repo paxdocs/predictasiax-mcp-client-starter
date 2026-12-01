@@ -17,8 +17,8 @@ The server is hosted: there is nothing to install or run. Point any MCP client a
 ```bash
 git clone https://github.com/predictasiax/predictasiax-mcp-client-starter
 cd predictasiax-mcp-client-starter
-node client.mjs                      # no key: discovers the catalog and searches the docs
-PAX_API_KEY=sk_live_... node client.mjs   # with a key: also reads live markets
+node client.mjs                      # no key: the catalog, docs search and live market data
+PAX_API_KEY=sk_live_... node client.mjs   # with a key: also the key's rate limits and trading caps
 node client.mjs --tools              # prints the live catalog with each tool's credential
 ```
 
@@ -26,12 +26,11 @@ Node 18 or later, no dependencies.
 
 ## Credentials
 
-`initialize`, `tools/list` and the two docs tools work without a credential. Every other `tools/call` needs `Authorization: Bearer <key>`; without one the server answers `AUTH_REQUIRED` (HTTP 401).
+`initialize`, `tools/list` and the 19 tools that read public data (market data, fee estimates, templates, the docs) work without a credential; `tools/list` marks them `_meta.auth: "none"`. Every other `tools/call` acts on an account and needs `Authorization: Bearer <key>`; without one the server answers `AUTH_REQUIRED` (HTTP 401).
 
 | Credential column | Meaning |
 |---|---|
 | **none** | No key at all. |
-| **any key** | Any valid key, including a free sandbox key. |
 | `scope` | A key granted that scope; it acts on the key's own account. |
 
 The server publishes this per tool, so a client never has to guess: `tools/list` returns `_meta.auth` (`"none"` or `"bearer"`) and `_meta.requires_scopes`, and `https://mcp.predictasiax.com/mcp/manifest.json` has the same fields as `auth` and `requires_scopes`.
@@ -50,7 +49,7 @@ The server publishes this per tool, so a client never has to guess: `tools/list`
 
 ## Connect a client
 
-Replace `sk_live_YOUR_KEY` with your key. To use only the docs tools, leave the header out.
+Replace `sk_live_YOUR_KEY` with your key. To use only market data and the docs, leave the header out.
 
 **Claude Code**
 
@@ -97,13 +96,13 @@ The config file is at `~/Library/Application Support/Claude/claude_desktop_confi
 
 | Group | Tool | What it does | Credential |
 |---|---|---|---|
-| Discovery | `pax.market_search` | Search markets | any key |
-|  | `pax.market_get` | Get market | any key |
-|  | `pax.market_orderbook` | Read order book | any key |
-|  | `pax.market_price_history` | Price history | any key |
-|  | `pax.probability_movers` | Probability movers | any key |
-|  | `pax.markets_top_volume` | Top markets by volume | any key |
-|  | `pax.category_list` | List categories | any key |
+| Discovery | `pax.market_search` | Search markets | none |
+|  | `pax.market_get` | Get market | none |
+|  | `pax.market_orderbook` | Read order book | none |
+|  | `pax.market_price_history` | Price history | none |
+|  | `pax.probability_movers` | Probability movers | none |
+|  | `pax.markets_top_volume` | Top markets by volume | none |
+|  | `pax.category_list` | List categories | none |
 | Portfolio | `pax.portfolio_read` | Read portfolio | `portfolio:read` |
 |  | `pax.portfolio_history` | Trading history by day | `portfolio:read` |
 |  | `pax.balance_get` | Get balance | `portfolio:read` |
@@ -114,19 +113,19 @@ The config file is at `~/Library/Application Support/Claude/claude_desktop_confi
 |  | `pax.cancel_all_orders` ⚠ | Cancel all orders | `orders:cancel` |
 |  | `pax.orders_open` | List open orders | `orders:read` |
 |  | `pax.orders_history` | Order history | `orders:read` |
-|  | `pax.fee_estimate` | Estimate fees | any key |
+|  | `pax.fee_estimate` | Estimate fees | none |
 | Liquidity | `pax.mm_stipend_estimate` | Market maker stipend estimate | `portfolio:read` |
 |  | `pax.mm_stipend_history` | Market maker stipend history | `portfolio:read` |
-|  | `pax.liquidity_leaderboard` | Liquidity leaderboard | any key |
+|  | `pax.liquidity_leaderboard` | Liquidity leaderboard | none |
 | Subaccounts | `pax.subaccount_create` | Create subaccount | `subaccounts:manage` |
 |  | `pax.subaccount_transfer` ⚠ | Transfer between subaccounts | `subaccounts:manage` |
 |  | `pax.subaccount_close` ⚠ | Close subaccount | `subaccounts:manage` |
-| Market creation & resolution | `pax.composer_templates_list` | List market templates | any key |
-|  | `pax.composer_template_get` | Get market template | any key |
+| Market creation & resolution | `pax.composer_templates_list` | List market templates | none |
+|  | `pax.composer_template_get` | Get market template | none |
 |  | `pax.composer_proposal_submit` ⚠ | Create market | `builder:apps:write` |
-|  | `pax.resolution_evidence` | Resolution evidence | any key |
+|  | `pax.resolution_evidence` | Resolution evidence | none |
 | Market making & RFQ | `pax.mm_quote_post` ⚠ | Post market maker quotes | `mm:quote` |
-|  | `pax.mm_quotes_list` | List market maker quotes | any key |
+|  | `pax.mm_quotes_list` | List market maker quotes | none |
 |  | `pax.rfq_create` | Request for quote | `orders:create` |
 |  | `pax.rfq_accept` ⚠ | Accept RFQ quote | `orders:create` |
 | Builder | `pax.builder_me` | Builder profile | `builder:read` |
@@ -137,18 +136,18 @@ The config file is at `~/Library/Application Support/Claude/claude_desktop_confi
 | Webhooks | `pax.webhook_endpoints_list` | List webhooks | `builder:apps:read` |
 |  | `pax.webhook_create` ⚠ | Create webhook | `builder:apps:write` |
 |  | `pax.webhook_deliveries` | Webhook deliveries | `builder:apps:read` |
-| Access requests | `pax.access_request_create` | Request API access | any key |
-|  | `pax.access_request_status` | Access request status | any key |
+| Access requests | `pax.access_request_create` | Request API access | none |
+|  | `pax.access_request_status` | Access request status | none |
 | Docs | `pax.docs_search` | Search the docs | none |
 |  | `pax.docs_read` | Read a docs page | none |
-| Meta | `pax.sandbox_agent_examples` | Agent examples | any key |
-|  | `pax.health` | Server health | any key |
+| Meta | `pax.sandbox_agent_examples` | Agent examples | none |
+|  | `pax.health` | Server health | none |
 
 Writes that can be retried take an `idempotency_key` argument (or the `Idempotency-Key` header): a retry with the same value never repeats the write. `pax.place_order` also accepts `client_order_id` for the same purpose. Tier caps are enforced by the server.
 
-Each tool call is a REST request made with your key, so it counts against the same per-key rate limits as the REST API; a `429` carries `Retry-After`. `GET https://api.predictasiax.com/v1/rate-limits` (any key) shows each budget's use in the current minute and your trading caps for today. See https://docs.predictasiax.com/rate-limits#check.
+Each tool call is a REST request, so it counts against the same rate limits as the REST API: per key with a key, per client IP address without one. A `429` carries `Retry-After`. `GET https://api.predictasiax.com/v1/rate-limits` shows each budget's use in the current minute and, with a key, your trading caps for today. See https://docs.predictasiax.com/rate-limits#check.
 
-## Docs search without a key
+## Market data and docs search without a key
 
 `pax.docs_search` searches the developer docs (guides, every REST endpoint and every WebSocket message) in the language of the query — English, Simplified and Traditional Chinese, Japanese, Korean, Vietnamese, Thai and Indonesian, with English as the fallback — and returns links to the exact section. `pax.docs_read` returns that section, or a whole page, as Markdown.
 
@@ -156,6 +155,11 @@ Each tool call is a REST request made with your key, so it counts against the sa
 curl -s https://mcp.predictasiax.com/mcp -H "Content-Type: application/json" -d '{
   "jsonrpc": "2.0", "id": 1, "method": "tools/call",
   "params": { "name": "pax.docs_search", "arguments": { "query": "cancel all orders", "limit": 3 } }
+}'
+
+curl -s https://mcp.predictasiax.com/mcp -H "Content-Type: application/json" -d '{
+  "jsonrpc": "2.0", "id": 2, "method": "tools/call",
+  "params": { "name": "pax.market_search", "arguments": { "q": "btc", "limit": 3 } }
 }'
 ```
 
