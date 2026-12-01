@@ -1,11 +1,13 @@
 {
   "name": "predictasiax-mcp-client-starter",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Minimal zero-dependency client for the PredictAsiaX MCP server (https://mcp.predictasiax.com).",
   "type": "module",
   "main": "client.mjs",
   "scripts": {
-    "start": "node client.mjs"
+    "start": "node client.mjs",
+    "tools": "node client.mjs --tools",
+    "sandbox": "node client.mjs --sandbox"
   },
   "engines": {
     "node": ">=18"

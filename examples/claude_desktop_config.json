@@ -1,8 +1,17 @@
 {
   "mcpServers": {
-    "predictasiax": {
+    "pax": {
       "command": "npx",
-      "args": ["-y", "mcp-remote", "https://mcp.predictasiax.com/mcp"]
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://mcp.predictasiax.com/mcp",
+        "--header",
+        "Authorization:${PAX_AUTH}"
+      ],
+      "env": {
+        "PAX_AUTH": "Bearer sk_live_YOUR_KEY"
+      }
     }
   }
 }

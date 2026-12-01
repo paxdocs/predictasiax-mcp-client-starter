@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "pax": {
+      "serverUrl": "https://mcp.predictasiax.com/mcp",
+      "headers": {
+        "Authorization": "Bearer sk_live_YOUR_KEY"
+      }
+    }
+  }
+}
