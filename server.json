@@ -3,7 +3,7 @@
   "name": "com.predictasiax/mcp",
   "title": "PredictAsiaX MCP Server",
   "description": "Prediction market MCP server by PredictAsiaX: 46 tools for markets, trading, portfolio, docs",
-  "version": "2.2.4",
+  "version": "2.2.5",
   "websiteUrl": "https://docs.predictasiax.com/mcp",
   "icons": [
     {
