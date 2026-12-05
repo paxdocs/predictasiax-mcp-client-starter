@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.predictasiax/mcp",
   "title": "PredictAsiaX MCP Server",
-  "description": "Official PredictAsiaX MCP server: 46 tools for prediction markets, trading and docs search",
-  "version": "2.2.3",
+  "description": "Prediction market MCP server by PredictAsiaX: 46 tools for markets, trading, portfolio, docs",
+  "version": "2.2.4",
   "websiteUrl": "https://docs.predictasiax.com/mcp",
   "icons": [
     {
