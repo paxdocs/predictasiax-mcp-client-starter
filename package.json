@@ -23,7 +23,7 @@
   "homepage": "https://docs.predictasiax.com/mcp",
   "repository": {
     "type": "git",
-    "url": "https://github.com/predictasiax/predictasiax-mcp-client-starter.git"
+    "url": "https://github.com/paxdocs/predictasiax-mcp-client-starter.git"
   },
   "author": "PredictAsiaX",
   "license": "MIT"

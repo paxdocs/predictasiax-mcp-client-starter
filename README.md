@@ -15,7 +15,7 @@ The server is hosted: there is nothing to install or run. Point any MCP client a
 ## Quick start
 
 ```bash
-git clone https://github.com/predictasiax/predictasiax-mcp-client-starter
+git clone https://github.com/paxdocs/predictasiax-mcp-client-starter
 cd predictasiax-mcp-client-starter
 node client.mjs                      # no key: the catalog, docs search and live market data
 PAX_API_KEY=sk_live_... node client.mjs   # with a key: also the key's rate limits and trading caps
@@ -168,5 +168,5 @@ curl -s https://mcp.predictasiax.com/mcp -H "Content-Type: application/json" -d 
 - Platform: https://predictasiax.com
 - API docs: https://docs.predictasiax.com
 - MCP integration guide: https://predictasiax.com/learn/pax-mcp-integration
-- SDKs: [`pax-api`](https://github.com/predictasiax/pax-python-sdk) (Python) · [`@predictasiax/api`](https://github.com/predictasiax/pax-typescript-sdk) (TypeScript)
+- SDKs: [`pax-api`](https://github.com/paxdocs/pax-python-sdk) (Python) · [`@predictasiax/api`](https://github.com/paxdocs/pax-typescript-sdk) (TypeScript)
 - Server manifest: https://mcp.predictasiax.com/mcp/manifest.json
